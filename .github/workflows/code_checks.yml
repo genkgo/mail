@@ -19,6 +19,8 @@ jobs:
             full_checks: false
           - php: '8.5'
             full_checks: true
+          - php: '8.6'
+            full_checks: true
 
     name: PHP ${{ matrix.php }} tests
     env:
