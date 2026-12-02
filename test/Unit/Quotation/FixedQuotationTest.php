@@ -202,13 +202,8 @@ final class FixedQuotationTest extends AbstractTestCase
         );
 
         $this->assertSame(
-            \trim(\file_get_contents(__DIR__ . '/../../Stub/Quote/non-utf8-encoding-quoted.crlf.html')),
-            $quotation->quote($reply, $original)->getHtml()
-        );
-
-        $this->assertSame(
-            \trim(\file_get_contents(__DIR__ . '/../../Stub/Quote/non-utf8-encoding-quoted.crlf.txt')),
-            (string)$quotation->quote($reply, $original)->getText()
+            $this->replaceBoundaries(\file_get_contents(__DIR__ . '/../../Stub/Quote/non-utf8-encoding-quoted.crlf.html')),
+            $this->replaceBoundaries((string)$quotation->quote($reply, $original)->createMessage())
         );
     }
 }
