@@ -12,7 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        php: ['8.3', '8.4', '8.5']
+        include:
+          - php: '8.3'
+            full_checks: false
+          - php: '8.4'
+            full_checks: false
+          - php: '8.5'
+            full_checks: true
 
     name: PHP ${{ matrix.php }} tests
     env:
@@ -31,8 +37,11 @@ jobs:
       - name: Run tests
         run: ./vendor/bin/phpunit -c phpunit.xml
       - name: Static analysis for source
+        if: matrix.full_checks
         run: ./vendor/bin/phpstan analyse -l max src
       - name: Static analysis for tests
+        if: matrix.full_checks
         run: ./vendor/bin/phpstan analyse -l 5 test
       - name: Code Style
+        if: matrix.full_checks
         run: ./vendor/bin/php-cs-fixer fix --dry-run --verbose --config .php-cs-fixer.dist.php ./src ./test

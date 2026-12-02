@@ -23,6 +23,11 @@ final class QuotedPrintableStream implements StreamInterface
     private $filter;
 
     /**
+     * @var resource
+     */
+    private $repairFilter;
+
+    /**
      * @var string
      */
     private $lineBreak;
@@ -63,7 +68,7 @@ final class QuotedPrintableStream implements StreamInterface
         \fwrite($resource, $string);
         return new self($resource, $lineLength, $lineBreak);
     }
-    
+
     private function applyFilter(): void
     {
         /** @var resource $detached */
@@ -79,17 +84,31 @@ final class QuotedPrintableStream implements StreamInterface
             ]
         );
 
-        if ($filter === false) {
+        // required by https://github.com/php/php-src/issues/25284
+        QuotedPrintableRepairFilter::registerFilter();
+
+        $repairFilter = \stream_filter_append(
+            $detached,
+            QuotedPrintableRepairFilter::REPAIR_FILTER,
+            STREAM_FILTER_READ
+        );
+
+        if ($filter === false || $repairFilter === false) {
             throw new \UnexpectedValueException('Cannot append filter to stream');
         }
 
         $this->filter = $filter;
+        $this->repairFilter = $repairFilter;
     }
-    
+
     private function removeFilter(): void
     {
         if ($this->filter !== null) {
             \stream_filter_remove($this->filter);
+        }
+
+        if ($this->repairFilter !== null) {
+            \stream_filter_remove($this->repairFilter);
         }
     }
 
@@ -101,7 +120,7 @@ final class QuotedPrintableStream implements StreamInterface
         $this->rewind();
         return $this->decoratedStream->__toString();
     }
-    
+
     public function close(): void
     {
         $this->decoratedStream->close();
