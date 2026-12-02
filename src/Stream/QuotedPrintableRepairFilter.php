@@ -32,21 +32,12 @@ final class QuotedPrintableRepairFilter extends \php_user_filter
             $line = \substr($this->buffer, 0, $position);
             $this->buffer = \substr($this->buffer, $position + 2);
 
-            $line = $this->repairLine($line);
-
-            $bucket = \stream_bucket_new(
-                $this->stream,
-                $line . "\r\n"
-            );
-
+            $bucket = \stream_bucket_new($this->stream, $this->repairLine($line) . "\r\n");
             \stream_bucket_append($out, $bucket);
         }
 
         if ($closing && $this->buffer !== '') {
-            $bucket = \stream_bucket_new(
-                $this->stream,
-                $this->carry . $this->buffer
-            );
+            $bucket = \stream_bucket_new($this->stream, $this->carry . $this->buffer);
 
             \stream_bucket_append($out, $bucket);
             $this->buffer = '';
