@@ -160,4 +160,19 @@ final class QuotedPrintableStreamTest extends AbstractTestCase
 
         $this->assertEquals((string)$stream, (string)$stream);
     }
+
+    /**
+     * @test
+     */
+    public function it_does_not_split_utf8_chars(): void
+    {
+        $stream = QuotedPrintableStream::fromString(
+            '<p>Sit lorem dol dolore sit adipiscing amet adipiscingelit. Ut dol lorem consecteturadipiscing ipsum de consequatur sed amet lorem consectetur tussen 12 dolorem ut 7 adipiscing amet de consectetur qui ut dolore lorem.  </p>'
+        );
+
+        $this->assertEquals(
+            "<p>Sit lorem dol dolore sit adipiscing amet adipiscingelit. Ut dol lorem c=\r\nonsecteturadipiscing ipsum de consequatur sed amet lorem consectetur tusse=\r\nn 12 dolorem ut 7 adipiscing amet de consectetur qui ut dolore lorem.=\r\n=C2=A0=C2=A0</p>",
+            (string)$stream
+        );
+    }
 }
