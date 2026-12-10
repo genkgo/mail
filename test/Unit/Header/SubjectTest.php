@@ -91,6 +91,21 @@ final class SubjectTest extends AbstractTestCase
     }
 
     /**
+     * @test
+     */
+    public function it_encodes_subject_with_special_char_at_the_end_quoted_printable_encoding_correctly(): void
+    {
+        $subject = new Subject(
+            '[TEST] Loru ipsumx consectetur amet sit vel | Duis et non sed coördinator | Consectetur sed ut maecenas'
+        );
+
+        $this->assertEquals(
+            "=?UTF-8?Q?[TEST]_Loru_ipsumx_consectetur_amet_sit_vel_|_Duis_et_non_sed_co?=\r\n =?UTF-8?Q?=C3=B6rdinator_|_Consectetur_sed_ut_maecenas?=",
+            (string)$subject->getValue()
+        );
+    }
+
+    /**
      * @return array
      */
     public function provideValues(): array

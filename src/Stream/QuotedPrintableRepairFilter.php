@@ -37,10 +37,12 @@ final class QuotedPrintableRepairFilter extends \php_user_filter
         }
 
         if ($closing && $this->buffer !== '') {
-            $bucket = \stream_bucket_new($this->stream, $this->carry . $this->buffer);
+            $line = (string)\preg_replace('/^(\s*)/', '$1' . $this->carry, $this->buffer, 1);
+            $bucket = \stream_bucket_new($this->stream, $line);
 
             \stream_bucket_append($out, $bucket);
             $this->buffer = '';
+            $this->carry = '';
         }
 
         return PSFS_PASS_ON;
@@ -48,7 +50,7 @@ final class QuotedPrintableRepairFilter extends \php_user_filter
 
     private function repairLine(string $line): string
     {
-        $line = $this->carry . $line;
+        $line = (string)\preg_replace('/^(\s*)/', '$1' . $this->carry, $line, 1);
         $this->carry = '';
 
         if (!\str_ends_with($line, '=')) {
