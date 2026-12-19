@@ -97,7 +97,7 @@ final class HeaderValueParameter
         }
 
         if ($value !== '' && ($value[0] === '=' || \strcspn($value, $this->specials) !== \strlen($value))) {
-            return \sprintf('%s="%s"', $name, $value);
+            return \sprintf('%s="%s"', $name, \addcslashes($value, '"\\'));
         }
 
         return \sprintf('%s=%s', $name, $value);
@@ -136,7 +136,7 @@ final class HeaderValueParameter
         [$name, $value] = $nameValue;
 
         if ($value[0] === '"' && $value[-1] === '"') {
-            $value = \substr($value, 1, -1);
+            $value = (string)\preg_replace('/\\\\(["\\\\])/', '$1', \substr($value, 1, -1));
         }
 
         if (\str_ends_with($name, '*') && \str_starts_with($value, self::RFC2231_PREFIX)) {

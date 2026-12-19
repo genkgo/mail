@@ -28,6 +28,8 @@ final class ContentDispositionTest extends AbstractTestCase
             ['newInline', 'inline.txt', 'Content-Disposition', 'inline; filename="inline.txt"'],
             ['newAttachment', 'attachment.txt', 'Content-Disposition', 'attachment; filename="attachment.txt"'],
             ['newAttachment', '/attachment.txt', 'Content-Disposition', 'attachment; filename="/attachment.txt"'],
+            ['newAttachment', 'report "final".pdf', 'Content-Disposition', 'attachment; filename="report \\"final\\".pdf"'],
+            ['newAttachment', 'C:\\temp\\a.txt', 'Content-Disposition', 'attachment; filename="C:\\\\temp\\\\a.txt"'],
         ];
     }
 }

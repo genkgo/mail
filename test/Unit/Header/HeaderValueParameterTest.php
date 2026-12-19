@@ -77,4 +77,22 @@ final class HeaderValueParameterTest extends AbstractTestCase
         $this->assertEquals('boundary', $parameter->getName());
         $this->assertEquals('=_eefbb4065a799f07713527ce1cd9db07', $parameter->getValue());
     }
+
+    /**
+     * @test
+     */
+    public function it_escapes_quotes_and_backslashes_in_quoted_values(): void
+    {
+        $parameter = new HeaderValueParameter('filename', 'a "b" \\ c.txt');
+        $this->assertEquals('filename="a \\"b\\" \\\\ c.txt"', (string)$parameter);
+    }
+
+    /**
+     * @test
+     */
+    public function it_unescapes_quoted_pairs_when_parsing(): void
+    {
+        $parameter = HeaderValueParameter::fromString('filename="a \\"b\\" \\\\ c.txt"');
+        $this->assertEquals('a "b" \\ c.txt', $parameter->getValue());
+    }
 }
