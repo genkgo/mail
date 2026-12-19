@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Genkgo\TestMail\Unit\Header;
 
-use Genkgo\Mail\Header\HeaderValue;
 use Genkgo\Mail\Header\HeaderValueParameter;
 use Genkgo\TestMail\AbstractTestCase;
 
@@ -95,15 +94,5 @@ final class HeaderValueParameterTest extends AbstractTestCase
     {
         $parameter = HeaderValueParameter::fromString('filename="a \\"b\\" \\\\ c.txt"');
         $this->assertEquals('a "b" \\ c.txt', $parameter->getValue());
-    }
-
-    /**
-     * @test
-     */
-    public function it_parses_what_it_produces_for_quotes_and_backslashes(): void
-    {
-        $value = 'a "b" \\ c.txt';
-        $headerValue = HeaderValue::fromString('attachment; ' . new HeaderValueParameter('filename', $value));
-        $this->assertEquals($value, $headerValue->getParameter('filename')->getValue());
     }
 }

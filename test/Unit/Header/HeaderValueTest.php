@@ -225,4 +225,16 @@ final class HeaderValueTest extends AbstractTestCase
             (string)$header
         );
     }
+
+    /**
+     * @test
+     */
+    public function it_parses_and_produces_quoted_parameters_with_quotes_and_backslashes(): void
+    {
+        $headerValueAsString = 'attachment; filename="a \\"b\\" \\\\ c.txt"';
+        $headerValue = HeaderValue::fromString($headerValueAsString);
+
+        $this->assertEquals('a "b" \\ c.txt', $headerValue->getParameter('filename')->getValue());
+        $this->assertEquals($headerValueAsString, (string)$headerValue);
+    }
 }
