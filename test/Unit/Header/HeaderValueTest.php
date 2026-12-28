@@ -42,7 +42,7 @@ final class HeaderValueTest extends AbstractTestCase
             [
                 'Subject with special characters ëëëëëëëëëëëëëëë Value Value Value ',
                 true,
-                "=?UTF-8?B?U3ViamVjdCB3aXRoIHNwZWNpYWwgY2hhcmFjdGVycyDDq8Orw6vDq8Orw6vDq8Orw6vD\r\n q8Orw6vDq8Orw6sgVmFsdWUgVmFsdWUgVmFsdWUg?="
+                "=?UTF-8?B?U3ViamVjdCB3aXRoIHNwZWNpYWwgY2hhcmFjdGVycyDDq8Orw6vDq8Orw6s=?=\r\n =?UTF-8?B?w6vDq8Orw6vDq8Orw6vDq8OrIFZhbHVlIFZhbHVlIFZhbHVlIA==?="
             ],
             [
                 'Subject with not so many characters ë',

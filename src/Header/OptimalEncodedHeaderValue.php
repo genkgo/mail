@@ -42,7 +42,7 @@ final class OptimalEncodedHeaderValue
                 $this->encoded = (string) $encoded;
                 break;
             case 'base64':
-                $this->encoded = \sprintf('=?%s?B?%s?=', 'UTF-8', (string) $encoded);
+                $this->encoded = $this->encodeBase64($value);
                 break;
             case 'quoted-printable':
                 $this->encoded = \str_replace(
@@ -62,6 +62,24 @@ final class OptimalEncodedHeaderValue
             default:
                 throw new \UnexpectedValueException('Unknown encoding ' . $this->encoding);
         }
+    }
+
+    private function encodeBase64(string $value): string
+    {
+        // RFC 2047 allows 75 characters per word. After the 12-character
+        // wrapper, 60 Base64 characters fit, representing 45 input bytes.
+        $words = [];
+        $length = \strlen($value);
+        for ($offset = 0; $offset < $length; $offset += $bytes) {
+            $bytes = 45;
+            // Move up to three UTF-8 continuation bytes to the next word.
+            while ($bytes > 42 && isset($value[$offset + $bytes]) && (\ord($value[$offset + $bytes]) & 0xC0) === 0x80) {
+                --$bytes;
+            }
+            $words[] = '=?UTF-8?B?' . \base64_encode(\substr($value, $offset, $bytes)) . '?=';
+        }
+
+        return \implode(self::FOLDING, $words);
     }
 
     /**

@@ -38,7 +38,10 @@ final class HeaderLine
         $headerName = (string)$this->header->getName();
         $headerValue = (string)$this->header->getValue();
 
-        if (\strlen($headerName) > 60) {
+        if (\strlen($headerName) > 60 || (
+            \str_starts_with($headerValue, '=?UTF-8?B?')
+            && \strlen($headerName) + 2 + \strcspn($headerValue, "\r\n") > 76
+        )) {
             return \sprintf("%s:\r\n %s", $headerName, $headerValue);
         }
 
