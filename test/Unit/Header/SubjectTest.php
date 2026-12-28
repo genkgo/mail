@@ -5,6 +5,7 @@ namespace Genkgo\TestMail\Unit\Header;
 
 use Genkgo\TestMail\AbstractTestCase;
 use Genkgo\Mail\Header\Subject;
+use Genkgo\Mail\Header\HeaderLine;
 
 final class SubjectTest extends AbstractTestCase
 {
@@ -31,6 +32,30 @@ final class SubjectTest extends AbstractTestCase
     {
         $subject = new Subject('Миха');
         $this->assertEquals('=?UTF-8?B?0JzQuNGF0LA=?=', (string)$subject->getValue());
+    }
+
+    /**
+     * @test
+     */
+    public function it_folds_long_subjects_between_complete_base64_words(): void
+    {
+        $subject = new Subject('あいうえおかきくけこさしすせそたちつてと');
+        $this->assertSame(
+            "Subject:\r\n =?UTF-8?B?44GC44GE44GG44GI44GK44GL44GN44GP44GR44GT44GV44GX44GZ44Gb44Gd?=\r\n =?UTF-8?B?44Gf44Gh44Gk44Gm44Go?=",
+            (string)new HeaderLine($subject)
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function it_keeps_multibyte_characters_intact_when_folding_base64_words(): void
+    {
+        $subject = new Subject(\str_repeat('🌍', 12));
+        $this->assertSame(
+            '=?UTF-8?B?' . \base64_encode(\str_repeat('🌍', 11)) . "?=\r\n =?UTF-8?B?" . \base64_encode('🌍') . '?=',
+            (string)$subject->getValue()
+        );
     }
 
     /**
